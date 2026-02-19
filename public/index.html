@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>♠ 德州扑克 · 在线对战</title>
+<script src="/socket.io/socket.io.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #d4a843; --gold-dim: rgba(212,168,67,0.5);
+    --bg: #0a0f1a; --bg2: #0f172a; --card-bg: #faf9f6;
+    --red: #e63946; --blue: #3b82f6; --green: #4ade80;
+  }
+  body {
+    background: linear-gradient(145deg, var(--bg) 0%, var(--bg2) 50%, #0a1020 100%);
+    font-family: 'Palatino Linotype', 'Georgia', 'Book Antiqua', serif;
+    color: #d0dced; min-height: 100vh; overflow-x: hidden;
+  }
+  button { font-family: inherit; cursor: pointer; transition: all 0.15s; }
+  button:hover { filter: brightness(1.1); }
+  button:active { transform: scale(0.97); }
+  input, select { font-family: inherit; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+  /* ── Lobby ── */
+  .lobby { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+  .lobby-box {
+    background: linear-gradient(135deg, rgba(26,37,58,0.95), rgba(15,22,38,0.98));
+    border: 1px solid rgba(212,168,67,0.3); border-radius: 16px; padding: 36px 44px;
+    max-width: 480px; width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(212,168,67,0.1);
+  }
+  .lobby h1 { text-align: center; color: var(--gold); font-size: 28px; font-weight: 400; letter-spacing: 4px; margin-bottom: 4px; }
+  .lobby .sub { text-align: center; color: var(--gold-dim); font-size: 11px; letter-spacing: 6px; margin-bottom: 28px; }
+  .lobby .emoji { text-align: center; font-size: 44px; margin-bottom: 8px; }
+  .input-group { margin-bottom: 14px; }
+  .input-group label { display: block; color: #a0b4d0; font-size: 13px; margin-bottom: 5px; }
+  .input-group input, .input-group select {
+    width: 100%; padding: 10px 12px; background: rgba(10,15,26,0.8);
+    border: 1px solid rgba(160,180,208,0.2); border-radius: 6px;
+    color: #d0dced; font-size: 15px; outline: none;
+  }
+  .input-group input:focus, .input-group select:focus { border-color: var(--gold-dim); }
+  .btn-gold {
+    width: 100%; padding: 13px 0; background: linear-gradient(135deg, #d4a843, #b8912e);
+    border: none; border-radius: 8px; color: var(--bg); font-size: 16px; font-weight: 700;
+    letter-spacing: 2px; box-shadow: 0 4px 16px rgba(212,168,67,0.3);
+  }
+  .btn-outline {
+    width: 100%; padding: 12px 0; background: transparent;
+    border: 1.5px solid rgba(212,168,67,0.4); border-radius: 8px;
+    color: var(--gold); font-size: 15px; letter-spacing: 1px;
+  }
+  .divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: rgba(255,255,255,0.2); font-size: 12px; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .error { color: var(--red); font-size: 12px; text-align: center; margin-top: 8px; }
+  .room-code-display {
+    text-align: center; font-size: 36px; color: var(--gold); letter-spacing: 10px;
+    font-weight: 700; padding: 16px; background: rgba(0,0,0,0.3); border-radius: 10px;
+    margin: 16px 0; border: 1px dashed var(--gold-dim);
+  }
+  .player-list { margin: 12px 0; }
+  .player-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .player-item .badge {
+    font-size: 9px; padding: 2px 6px; border-radius: 3px; margin-left: 6px;
+  }
+  .host-badge { background: rgba(212,168,67,0.2); color: var(--gold); }
+  .ai-badge { background: rgba(125,211,252,0.2); color: #7dd3fc; }
+  .hint { color: rgba(255,255,255,0.3); font-size: 11px; text-align: center; margin-top: 12px; }
+
+  /* ── Game Table ── */
+  .game { position: relative; width: 100%; min-height: 100vh; overflow: hidden; }
+  .header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    padding: 8px 16px; display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+  }
+  .header-left { color: var(--gold); font-size: 13px; letter-spacing: 2px; }
+  .header-right { color: rgba(255,255,255,0.4); font-size: 12px; }
+
+  .table-area { position: relative; width: 100%; max-width: 800px; height: calc(100vh - 120px); margin: 0 auto; min-height: 480px; }
+  .felt {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 72%; height: 58%; border-radius: 50%;
+    background: radial-gradient(ellipse at center, #1a5c3a 0%, #14472d 40%, #0e3520 80%, #0a2818 100%);
+    border: 6px solid #3a2a1a;
+    box-shadow: 0 0 0 8px #2a1e12, 0 0 0 14px rgba(0,0,0,0.5), inset 0 0 40px rgba(0,0,0,0.3);
+  }
+  .pot-display {
+    position: absolute; top: 38%; left: 50%; transform: translate(-50%,-50%);
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(0,0,0,0.4); padding: 6px 16px; border-radius: 20px;
+  }
+  .pot-display .amount { color: var(--gold); font-size: 22px; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  .community {
+    position: absolute; top: 58%; left: 50%; transform: translate(-50%,-50%);
+    display: flex; gap: 4px; justify-content: center;
+  }
+
+  /* Cards */
+  .card {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    border-radius: 6px; margin: 0 2px; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .card-front { background: var(--card-bg); border: 1.5px solid #d4d0c8; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+  .card-back {
+    background: linear-gradient(135deg, #1a3a5c 25%, #0d2137 50%, #1a3a5c 75%);
+    border: 2px solid #2a5a8c; box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+  .card-big { width: 54px; height: 78px; font-size: 15px; }
+  .card-small { width: 40px; height: 58px; font-size: 11px; }
+  .card-suit { font-size: 1.2em; }
+  .card-red { color: var(--red); }
+  .card-black { color: #1d1d2b; }
+  .card-empty { width: 54px; height: 78px; border-radius: 6px; border: 1px dashed rgba(255,255,255,0.08); margin: 0 2px; }
+
+  /* Player Seats */
+  .seat {
+    position: absolute; transform: translate(-50%, -50%); text-align: center; z-index: 2;
+    transition: all 0.3s;
+  }
+  .seat.active { z-index: 5; }
+  .seat .cards { display: flex; justify-content: center; margin-bottom: 4px; }
+  .seat-info {
+    background: rgba(15,20,35,0.85); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 5px 12px; min-width: 80px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3); transition: all 0.3s;
+  }
+  .seat.active .seat-info {
+    background: linear-gradient(135deg, rgba(212,168,67,0.25), rgba(212,168,67,0.1));
+    border-color: rgba(212,168,67,0.6);
+    box-shadow: 0 0 16px rgba(212,168,67,0.2);
+    animation: pulse 1.5s infinite;
+  }
+  .seat.winner .seat-info { border-color: var(--green); }
+  .seat.folded { opacity: 0.4; }
+  .seat.me .seat-info { border-color: rgba(251,191,36,0.4); }
+  .seat .name { font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .seat .name.human { color: #fbbf24; }
+  .seat .name.ai { color: #7dd3fc; }
+  .seat .chips-row { display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 2px; }
+  .seat .chips-val { font-size: 13px; font-weight: 700; }
+  .seat .bet-val { font-size: 10px; color: #fbbf24; margin-top: 1px; }
+  .seat .allin-tag { font-size: 10px; color: var(--red); font-weight: 700; animation: pulse 1s infinite; }
+  .seat .hand-name { font-size: 10px; margin-top: 2px; }
+  .seat .action-bubble {
+    position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+    padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;
+    white-space: nowrap; animation: fadeIn 0.3s;
+  }
+  .dealer-badge {
+    font-size: 9px; background: var(--gold); color: #000; padding: 1px 5px;
+    border-radius: 8px; font-weight: 900; margin-left: 2px;
+  }
+
+  /* Action Bar */
+  .action-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 15;
+    background: linear-gradient(to top, rgba(10,15,26,0.98), rgba(10,15,26,0.92));
+    border-top: 1px solid rgba(212,168,67,0.2);
+    padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; align-items: center;
+  }
+  .action-bar .turn-label { color: #fbbf24; font-size: 13px; font-weight: 600; margin-right: 4px; }
+  .act-btn {
+    padding: 9px 18px; border: none; border-radius: 8px;
+    font-size: 13px; font-weight: 700; box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+  .act-btn.fold { background: #ef4444; color: #fff; }
+  .act-btn.check { background: var(--blue); color: #fff; }
+  .act-btn.call { background: var(--blue); color: #fff; }
+  .act-btn.raise { background: var(--gold); color: var(--bg); }
+  .act-btn.allin { background: #dc2626; color: #fff; border: 1px solid rgba(239,68,68,0.3); }
+  .raise-slider { width: 100px; accent-color: var(--gold); cursor: pointer; }
+
+  /* Showdown Overlay */
+  .showdown-overlay {
+    position: fixed; bottom: 110px; left: 50%; transform: translateX(-50%);
+    background: rgba(10,15,26,0.95); border: 1px solid rgba(212,168,67,0.4);
+    border-radius: 12px; padding: 16px 28px; text-align: center; z-index: 20;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6); animation: fadeUp 0.4s ease-out;
+  }
+  .winner-line { margin-bottom: 6px; }
+  .winner-line .wname { color: var(--green); font-size: 18px; font-weight: 700; }
+  .winner-line .whand { color: #a0b4d0; font-size: 14px; margin: 0 8px; }
+  .winner-line .wamount { color: var(--gold); font-size: 16px; font-weight: 700; }
+  .btn-next {
+    margin-top: 12px; padding: 8px 28px;
+    background: linear-gradient(135deg, #d4a843, #b8912e);
+    border: none; border-radius: 6px; color: var(--bg);
+    font-size: 14px; font-weight: 700; letter-spacing: 1px;
+  }
+
+  /* Game Over */
+  .gameover-mask {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.85); z-index: 30; animation: fadeIn 0.5s;
+  }
+  .gameover-box {
+    text-align: center; background: rgba(15,20,35,0.95);
+    border: 1px solid rgba(212,168,67,0.3); border-radius: 16px;
+    padding: 36px 44px; min-width: 320px; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .gameover-box h2 { font-size: 26px; color: var(--gold); font-weight: 400; letter-spacing: 2px; margin: 8px 0; }
+  .gameover-box .msg { font-size: 15px; color: #a0b4d0; margin-bottom: 16px; }
+  .scoreboard { margin: 12px 0 20px; text-align: left; }
+  .scoreboard .sb-label { color: var(--gold-dim); font-size: 10px; letter-spacing: 2px; margin-bottom: 8px; }
+  .scoreboard .sb-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px;
+  }
+  .scoreboard .sb-row.top { background: rgba(212,168,67,0.06); border-radius: 6px; }
+  .scoreboard .sb-row.dead { color: rgba(255,255,255,0.3); }
+  .scoreboard .sb-chips { color: var(--gold); font-weight: 700; }
+
+  /* AI thinking */
+  .ai-thinking {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,20,35,0.9); border: 1px solid rgba(125,211,252,0.2);
+    border-radius: 20px; padding: 6px 18px; z-index: 15;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: #7dd3fc; animation: blink 1s infinite; }
+
+  /* Log */
+  .log-panel {
+    position: fixed; top: 36px; right: 8px; width: 170px; max-height: 260px;
+    overflow-y: auto; background: rgba(10,15,26,0.8); border-radius: 8px;
+    padding: 8px 10px; border: 1px solid rgba(255,255,255,0.05); z-index: 10;
+  }
+  .log-panel .log-title { color: var(--gold-dim); font-size: 10px; letter-spacing: 1px; margin-bottom: 4px; }
+  .log-panel .log-line {
+    font-size: 10px; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,0.03); padding: 1px 0;
+    color: rgba(200,210,230,0.6);
+  }
+  .log-panel .log-line.phase { color: var(--gold-dim); }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 8px rgba(212,168,67,0.15); } 50% { box-shadow: 0 0 20px rgba(212,168,67,0.3); } }
+  @keyframes blink { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  .hidden { display: none !important; }
+
+  /* Mobile adjustments */
+  @media (max-width: 600px) {
+    .lobby-box { padding: 28px 24px; }
+    .felt { width: 90%; height: 50%; }
+    .card-big { width: 42px; height: 62px; font-size: 12px; }
+    .card-small { width: 34px; height: 50px; font-size: 10px; }
+    .card-empty { width: 42px; height: 62px; }
+    .action-bar { padding: 8px 10px; gap: 6px; }
+    .act-btn { padding: 7px 12px; font-size: 12px; }
+    .raise-slider { width: 70px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="lobbyScreen" class="lobby">
+  <div class="lobby-box">
+    <div class="emoji">🃏</div>
+    <h1>TEXAS HOLD'EM</h1>
+    <p class="sub">在 线 德 州 扑 克</p>
+
+    <div class="input-group">
+      <label>你的昵称</label>
+      <input id="nameInput" type="text" placeholder="输入你的名字" maxlength="12" value="">
+    </div>
+
+    <div class="divider">创建新房间</div>
+
+    <div class="row2">
+      <div class="input-group">
+        <label>AI 玩家数</label>
+        <select id="aiCount">
+          <option value="0">0</option><option value="1">1</option>
+          <option value="2" selected>2</option><option value="3">3</option>
+          <option value="4">4</option><option value="5">5</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>起始筹码</label>
+        <select id="startChips">
+          <option value="500">500</option><option value="1000" selected>1000</option>
+          <option value="2000">2000</option><option value="5000">5000</option>
+        </select>
+      </div>
+    </div>
+    <div class="input-group">
+      <label>大盲注</label>
+      <select id="bigBlind">
+        <option value="10">10</option><option value="20" selected>20</option>
+        <option value="50">50</option><option value="100">100</option>
+      </select>
+    </div>
+
+    <button class="btn-gold" onclick="doCreate()">创 建 房 间</button>
+
+    <div class="divider">或加入朋友的房间</div>
+
+    <div class="input-group">
+      <label>房间号</label>
+      <input id="roomCodeInput" type="text" placeholder="输入5位房间号" maxlength="5" style="text-transform:uppercase; letter-spacing:4px; text-align:center; font-size:20px;">
+    </div>
+    <button class="btn-outline" onclick="doJoin()">加 入 房 间</button>
+
+    <p id="lobbyError" class="error hidden"></p>
+  </div>
+</div>
+
+<div id="roomScreen" class="lobby hidden">
+  <div class="lobby-box">
+    <div class="emoji">🎰</div>
+    <h1>等待玩家</h1>
+    <p class="sub" style="margin-bottom:14px;">分享房间号给朋友</p>
+
+    <div class="room-code-display" id="roomCodeDisplay">-----</div>
+
+    <div class="player-list" id="playerList"></div>
+
+    <button id="startBtn" class="btn-gold hidden" onclick="doStart()" style="margin-top:14px;">全员就绪 · 开始游戏</button>
+    <button class="btn-outline" onclick="doLeave()" style="margin-top:10px;">离开房间</button>
+
+    <p class="hint">等待房主点击开始...</p>
+  </div>
+</div>
+
+<div id="gameScreen" class="game hidden">
+  <div class="header">
+    <span class="header-left" id="headerLeft">♠ 第 1 局</span>
+    <span class="header-right" id="headerRight">盲注 10/20</span>
+  </div>
+
+  <div class="table-area" id="tableArea">
+    <div class="felt">
+      <div class="pot-display">
+        <svg width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#d4a843" stroke="#b8912e" stroke-width="1.5"/><circle cx="10" cy="10" r="6" fill="none" stroke="#b8912e" stroke-width="0.8" stroke-dasharray="3 2"/><circle cx="10" cy="10" r="3" fill="#c49b38"/></svg>
+        <span class="amount" id="potAmount">0</span>
+      </div>
+      <div class="community" id="communityCards"></div>
+    </div>
+    <div id="seats"></div>
+  </div>
+
+  <div id="actionBar" class="action-bar hidden">
+    <span class="turn-label">🎯 你的回合</span>
+    <button class="act-btn fold" onclick="sendAction('fold')">弃牌</button>
+    <button class="act-btn call" id="callBtn" onclick="sendAction('call')">跟注</button>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <input type="range" class="raise-slider" id="raiseSlider" oninput="updateRaiseLabel()">
+      <button class="act-btn raise" id="raiseBtn" onclick="sendAction('raise')">加注</button>
+    </div>
+    <button class="act-btn allin" id="allinBtn" onclick="sendAction('allin')">全下</button>
+  </div>
+
+  <div id="aiThinking" class="ai-thinking hidden">
+    <div class="ai-dot"></div>
+    <span style="color:#7dd3fc;font-size:12px;">AI 思考中...</span>
+  </div>
+
+  <div id="showdownOverlay" class="showdown-overlay hidden"></div>
+
+  <div class="log-panel">
+    <div class="log-title">操作记录</div>
+    <div id="logContent"></div>
+  </div>
+</div>
+
+<div id="gameoverScreen" class="gameover-mask hidden">
+  <div class="gameover-box">
+    <div style="font-size:48px;">🏆</div>
+    <h2>游戏结束</h2>
+    <p class="msg" id="gameoverMsg"></p>
+    <div class="scoreboard" id="scoreboard"></div>
+    <button class="btn-gold" onclick="backToLobby()">返回大厅</button>
+  </div>
+</div>
+
+<script>
+// ─── Sound Engine ────────────────────────────────────────────────
+const SFX = {
+  ctx: null,
+  init() {
+    if (this.ctx) return;
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  },
+  resume() { if (this.ctx?.state === 'suspended') this.ctx.resume(); },
+  tone(freq, dur, type='sine', vol=0.15, delay=0) {
+    if (!this.ctx) return;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, this.ctx.currentTime+delay);
+    g.gain.linearRampToValueAtTime(vol, this.ctx.currentTime+delay+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime+delay+dur);
+    o.connect(g); g.connect(this.ctx.destination);
+    o.start(this.ctx.currentTime+delay); o.stop(this.ctx.currentTime+delay+dur+0.01);
+  },
+  noise(dur, vol=0.1) {
+    if (!this.ctx) return;
+    const n = this.ctx.sampleRate * dur;
+    const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    const s = this.ctx.createBufferSource(); s.buffer = buf;
+    const f = this.ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=3000;
+    const g = this.ctx.createGain(); g.gain.value = vol;
+    s.connect(f); f.connect(g); g.connect(this.ctx.destination); s.start();
+  },
+  play(type) {
+    this.resume();
+    switch(type) {
+      case 'fold': this.tone(400,0.15,'sine',0.08); this.tone(300,0.2,'sine',0.05,0.08); break;
+      case 'check': this.tone(800,0.08,'triangle',0.1); this.tone(1000,0.06,'triangle',0.07,0.06); break;
+      case 'call': for(let i=0;i<3;i++){this.noise(0.04,0.08);this.tone(1200+i*400,0.03,'square',0.03,i*0.04);} break;
+      case 'raise': this.tone(600,0.08,'sawtooth',0.04); this.tone(900,0.08,'sawtooth',0.04,0.06); this.tone(1200,0.1,'sawtooth',0.03,0.12); break;
+      case 'allin': for(let i=0;i<5;i++) this.tone(400+i*150,0.12,'sawtooth',0.05,i*0.05); break;
+      case 'cardFlip': this.noise(0.08,0.15); this.tone(1800,0.06,'triangle',0.08); break;
+      case 'win': [523,659,784,1047].forEach((n,i)=>{this.tone(n,0.3,'triangle',0.1,i*0.12);this.tone(n*1.5,0.2,'sine',0.04,i*0.12+0.02);}); break;
+      case 'click': this.tone(1100,0.04,'square',0.05); break;
+    }
+  }
+};
+
+// ─── Connection ──────────────────────────────────────────────────
+const socket = io();
+let myId = null;
+let currentState = null;
+let isHost = false;
+let roomCode = null;
+
+// ─── Seat Positions ──────────────────────────────────────────────
+const SEAT_POS = [
+  {top:'78%',left:'50%'},{top:'68%',left:'15%'},
+  {top:'38%',left:'5%'},{top:'10%',left:'20%'},
+  {top:'5%',left:'50%'},{top:'10%',left:'80%'},
+  {top:'38%',left:'95%'},{top:'68%',left:'85%'},
+];
+
+// ─── Lobby Actions ───────────────────────────────────────────────
+function showError(msg) { const e = document.getElementById('lobbyError'); e.textContent = msg; e.classList.remove('hidden'); setTimeout(() => e.classList.add('hidden'), 3000); }
+function $(id) { return document.getElementById(id); }
+
+function doCreate() {
+  const name = $('nameInput').value.trim();
+  if (!name) { showError('请输入你的名字'); return; }
+  SFX.init(); SFX.play('click');
+  socket.emit('createRoom', {
+    name,
+    settings: {
+      aiCount: +$('aiCount').value,
+      startChips: +$('startChips').value,
+      bigBlind: +$('bigBlind').value,
+    }
+  }, (res) => {
+    if (res.ok) {
+      isHost = true;
+      roomCode = res.code;
+      myId = socket.id;
+      showRoomScreen(res.code, res.players);
+    } else { showError(res.msg || '创建失败'); }
+  });
+}
+
+function doJoin() {
+  const name = $('nameInput').value.trim();
+  const code = $('roomCodeInput').value.trim().toUpperCase();
+  if (!name) { showError('请输入你的名字'); return; }
+  if (!code || code.length < 3) { showError('请输入房间号'); return; }
+  SFX.init(); SFX.play('click');
+  socket.emit('joinRoom', { code, name }, (res) => {
+    if (res.ok) {
+      isHost = false;
+      roomCode = code;
+      myId = socket.id;
+      showRoomScreen(code, res.players);
+    } else { showError(res.msg || '加入失败'); }
+  });
+}
+
+function showRoomScreen(code, players) {
+  $('lobbyScreen').classList.add('hidden');
+  $('roomScreen').classList.remove('hidden');
+  $('roomCodeDisplay').textContent = code;
+  updatePlayerList(players);
+  if (isHost) $('startBtn').classList.remove('hidden');
+}
+
+function updatePlayerList(players) {
+  const el = $('playerList');
+  el.innerHTML = players.map((p, i) => `
+    <div class="player-item">
+      <span>
+        ${p.isAI ? '<span class="badge ai-badge">AI</span>' : ''}
+        ${p.name}
+        ${i === 0 ? '<span class="badge host-badge">房主</span>' : ''}
+      </span>
+      <span style="color:rgba(255,255,255,0.3);font-size:12px;">${p.isAI ? '电脑' : '在线'}</span>
+    </div>
+  `).join('');
+}
+
+function doStart() {
+  SFX.play('click');
+  socket.emit('startGame');
+}
+
+function doLeave() {
+  SFX.play('click');
+  socket.emit('leaveRoom');
+  backToLobby();
+}
+
+function backToLobby() {
+  $('lobbyScreen').classList.remove('hidden');
+  $('roomScreen').classList.add('hidden');
+  $('gameScreen').classList.add('hidden');
+  $('gameoverScreen').classList.add('hidden');
+  isHost = false; roomCode = null; currentState = null;
+}
+
+// ─── Socket Events ───────────────────────────────────────────────
+socket.on('playerJoined', (data) => { updatePlayerList(data.players); SFX.play('click'); });
+socket.on('playerLeft', () => { /* handled by next gameState */ });
+socket.on('roomClosed', () => { alert('房间已关闭'); backToLobby(); });
+
+socket.on('actionSound', (type) => { SFX.play(type); });
+
+socket.on('gameState', (state) => {
+  currentState = state;
+  myId = state.myId;
+  $('roomScreen').classList.add('hidden');
+  $('gameScreen').classList.remove('hidden');
+  renderGame(state);
+});
+
+socket.on('gameOver', (data) => {
+  $('gameoverScreen').classList.remove('hidden');
+  $('gameoverMsg').textContent = data.message;
+  const sb = $('scoreboard');
+  sb.innerHTML = `<div class="sb-label">排行榜</div>` + data.scoreboard.map((p, i) => `
+    <div class="sb-row ${i===0?'top':''} ${p.chips<=0?'dead':''}">
+      <span>${i===0?'🥇 ':i===1?'🥈 ':i===2?'🥉 ':(i+1)+'. '}${p.isAI?'<span class="badge ai-badge" style="font-size:9px">AI</span> ':''}${p.name}</span>
+      <span class="sb-chips">${p.chips}</span>
+    </div>
+  `).join('');
+});
+
+// ─── Render Game ─────────────────────────────────────────────────
+const PHASE_NAMES = { preflop:'翻牌前', flop:'翻牌', turn:'转牌', river:'河牌', showdown:'摊牌' };
+
+function renderGame(s) {
+  // Header
+  $('headerLeft').textContent = `♠ 第 ${s.roundNum} 局 · ${PHASE_NAMES[s.phase]||s.phase}`;
+  $('headerRight').textContent = `盲注 ${s.bigBlind/2}/${s.bigBlind}`;
+
+  // Pot
+  $('potAmount').textContent = s.pot;
+
+  // Community cards
+  const cc = $('communityCards');
+  cc.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    if (i < s.community.length) {
+      cc.innerHTML += renderCard(s.community[i], false, false);
+    } else {
+      cc.innerHTML += '<div class="card-empty"></div>';
+    }
+  }
+
+  // Player seats - reorder so "me" is at bottom
+  const meIdx = s.players.findIndex(p => p.isMe);
+  const reordered = [];
+  for (let i = 0; i < s.players.length; i++) {
+    reordered.push({ ...s.players[(meIdx + i) % s.players.length], displaySeat: i });
+  }
+
+  const seatsEl = $('seats');
+  seatsEl.innerHTML = '';
+  for (const p of reordered) {
+    if (!p.active && !s.showdown) continue;
+    const pos = SEAT_POS[p.displaySeat % SEAT_POS.length];
+    const isAct = s.activePlayer === p.seatIndex;
+    const isWin = s.winners.some(w => w.id === p.id);
+    const isSmall = p.displaySeat !== 0;
+
+    let classes = 'seat';
+    if (isAct) classes += ' active';
+    if (isWin) classes += ' winner';
+    if (p.folded) classes += ' folded';
+    if (p.isMe) classes += ' me';
+
+    let cardsHtml = '';
+    if (p.cards && p.cards.length > 0) {
+      for (const c of p.cards) {
+        const hidden = !c.rank; // server sends {} for hidden cards
+        cardsHtml += renderCard(c, hidden, isSmall);
+      }
+    }
+
+    let handName = '';
+    if (s.showdown && !p.folded && p.cards?.[0]?.rank) {
+      // Show hand evaluation result from winners list or generic
+      const wInfo = s.winners.find(w => w.id === p.id);
+      if (wInfo) handName = wInfo.handName;
+    }
+
+    seatsEl.innerHTML += `
+      <div class="${classes}" style="top:${pos.top};left:${pos.left};">
+        <div class="cards">${cardsHtml}</div>
+        <div class="seat-info">
+          <div class="name ${p.isAI ? 'ai' : 'human'}">
+            ${p.isAI ? '<span class="badge ai-badge" style="font-size:9px">AI</span>' : ''}
+            ${p.name}${p.isMe ? ' (你)' : ''}
+            ${s.dealer === p.seatIndex ? '<span class="dealer-badge">D</span>' : ''}
+          </div>
+          <div class="chips-row">
+            <svg width="12" height="12" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#d4a843" stroke="#b8912e" stroke-width="1.5"/><circle cx="10" cy="10" r="6" fill="none" stroke="#b8912e" stroke-width="0.8" stroke-dasharray="3 2"/><circle cx="10" cy="10" r="3" fill="#c49b38"/></svg>
+            <span class="chips-val">${p.chips}</span>
+          </div>
+          ${p.bet > 0 && !s.showdown ? `<div class="bet-val">下注: ${p.bet}</div>` : ''}
+          ${p.allIn && !p.folded ? '<div class="allin-tag">ALL IN</div>' : ''}
+          ${handName ? `<div class="hand-name" style="color:${isWin?'var(--green)':'#a0b4d0'};font-weight:${isWin?700:400}">${handName}</div>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  // Log
+  const logEl = $('logContent');
+  logEl.innerHTML = s.log.map(l =>
+    `<div class="log-line ${l.startsWith('──')?'phase':''}">${l}</div>`
+  ).join('');
+
+  // Show/hide action bar
+  const me = s.players.find(p => p.isMe);
+  const isMyTurn = me && s.activePlayer === me.seatIndex && !s.showdown && !me.folded;
+
+  if (isMyTurn) {
+    $('actionBar').classList.remove('hidden');
+    const toCall = s.currentBet - me.bet;
+    const myChips = me.chips;
+    const minRaise = Math.max(s.currentBet + s.bigBlind, s.currentBet * 2);
+
+    if (toCall === 0) {
+      $('callBtn').textContent = '过牌';
+      $('callBtn').className = 'act-btn check';
+      $('callBtn').onclick = () => sendAction('check');
+    } else {
+      $('callBtn').textContent = `跟注 ${Math.min(toCall, myChips)}`;
+      $('callBtn').className = 'act-btn call';
+      $('callBtn').onclick = () => sendAction('call');
+    }
+
+    const slider = $('raiseSlider');
+    slider.min = minRaise;
+    slider.max = Math.max(minRaise, myChips + me.bet);
+    slider.value = Math.min(minRaise, myChips + me.bet);
+    updateRaiseLabel();
+    $('allinBtn').textContent = `全下 ${myChips + me.bet}`;
+  } else {
+    $('actionBar').classList.add('hidden');
+  }
+
+  // AI thinking indicator
+  if (!isMyTurn && !s.showdown && s.activePlayer >= 0) {
+    const actPlayer = s.players.find(p => p.seatIndex === s.activePlayer);
+    if (actPlayer && actPlayer.isAI) {
+      $('aiThinking').classList.remove('hidden');
+    } else {
+      $('aiThinking').classList.add('hidden');
+    }
+  } else {
+    $('aiThinking').classList.add('hidden');
+  }
+
+  // Showdown overlay
+  if (s.showdown && s.winners.length > 0) {
+    const ol = $('showdownOverlay');
+    ol.classList.remove('hidden');
+    ol.innerHTML = s.winners.map(w =>
+      `<div class="winner-line">
+        <span class="wname">🏆 ${w.name}</span>
+        <span class="whand">${w.handName}</span>
+        <span class="wamount">+${w.winAmount}</span>
+      </div>`
+    ).join('') + `<button class="btn-next" onclick="nextRound()">下一局</button>`;
+  } else {
+    $('showdownOverlay').classList.add('hidden');
+  }
+}
+
+function renderCard(card, hidden, small) {
+  const cls = small ? 'card-small' : 'card-big';
+  if (hidden || !card || !card.rank) {
+    return `<div class="card card-back ${cls}"><span style="color:#3a7abd;font-weight:900;">♠</span></div>`;
+  }
+  const color = (card.suit==='♥'||card.suit==='♦') ? 'card-red' : 'card-black';
+  return `<div class="card card-front ${cls} ${color}">
+    <span style="font-weight:700;line-height:1.1">${card.rank}</span>
+    <span class="card-suit">${card.suit}</span>
+  </div>`;
+}
+
+function updateRaiseLabel() {
+  const v = +$('raiseSlider').value;
+  $('raiseBtn').textContent = `加注 ${v}`;
+}
+
+function sendAction(action) {
+  SFX.play('click');
+  if (action === 'raise') {
+    socket.emit('action', { action: 'raise', amount: +$('raiseSlider').value });
+  } else {
+    socket.emit('action', { action });
+  }
+}
+
+function nextRound() {
+  SFX.play('click');
+  socket.emit('nextRound');
+  $('showdownOverlay').classList.add('hidden');
+}
+
+// ─── Auto-init name ──────────────────────────────────────────────
+$('nameInput').value = '玩家' + Math.floor(Math.random()*999+1);
+
+// Init sound on first interaction
+document.addEventListener('click', () => SFX.init(), { once: true });
+document.addEventListener('touchstart', () => SFX.init(), { once: true });
+</script>
+</body>
+</html>

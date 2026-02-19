@@ -663,9 +663,9 @@ io.on('connection', (socket) => {
 });
 
 // ─── Start Server ────────────────────────────────────────────────
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`\n  ♠ 德州扑克服务器已启动`);
-  console.log(`  ♥ 地址: http://localhost:${PORT}`);
+  console.log(`  ♥ 地址: http://0.0.0.0:${PORT}`);
   console.log(`  ♦ 把你的 IP:${PORT} 分享给朋友即可加入\n`);
 });
