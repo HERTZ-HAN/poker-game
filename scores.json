@@ -1,0 +1,37 @@
+{
+  "HERTZ": 6575,
+  "玩家691": 20,
+  "玩家405": -10,
+  "不系之舟泛星河": -3540,
+  "玩家741": -1000,
+  "玩家347": -1000,
+  "大汗": -3000,
+  "AI-Alice": {
+    "score": -7645,
+    "isAI": true
+  },
+  "AI-Bob": {
+    "score": 27555,
+    "isAI": true
+  },
+  "玩家10": {
+    "score": -50,
+    "isAI": false
+  },
+  "AI-Carol": {
+    "score": -11265,
+    "isAI": true
+  },
+  "AI-Dave": {
+    "score": 10380,
+    "isAI": true
+  },
+  "玩家7": {
+    "score": -90,
+    "isAI": false
+  },
+  "獭母": {
+    "score": -3000,
+    "isAI": false
+  }
+}
