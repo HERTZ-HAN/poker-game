@@ -148,6 +148,7 @@ function createRoom(hostSocket, hostName, settings) {
   const code = genRoomCode();
   rooms[code] = {
     code, host: hostSocket.id, settings: { startChips: settings.startChips || 1000, bigBlind: settings.bigBlind || 20, aiCount: settings.aiCount || 0 },
+    teachingMode: false,
     players: [{ id: hostSocket.id, name: hostName, isAI: false, chips: 0, cards: [], bet: 0, totalBet: 0, folded: false, allIn: false, active: false, seatIndex: 0 }],
     state: 'waiting', game: null,
   };
@@ -249,7 +250,7 @@ function broadcastState(roomCode) {
       })),
       community: g ? g.community : [], pot: g ? g.pot + ps.reduce((s, pp) => s + pp.bet, 0) : 0, currentBet: g ? g.currentBet : 0, phase: g ? g.phase : 'waiting', dealer: g ? g.dealer : -1, activePlayer: g ? g.activePlayer : -1, showdown: g ? g.showdown : false,
       winners: g ? g.winners.map(w => ({ id: w.id, name: w.name, handName: w.handName, winAmount: w.winAmount, winningCards: w.winningCards })) : [],
-      roundNum: g ? g.roundNum : 0, log: g ? g.log.slice(-20) : [], myId: p.id, bigBlind: room.settings.bigBlind, turnEndTime: g ? g.turnEndTime : 0 
+      roundNum: g ? g.roundNum : 0, log: g ? g.log.slice(-20) : [], myId: p.id, bigBlind: room.settings.bigBlind, turnEndTime: g ? g.turnEndTime : 0, teachingMode: room.teachingMode, startChips: room.settings.startChips
     };
     io.to(p.id).emit('gameState', state); 
   }
@@ -394,6 +395,14 @@ io.on('connection', (socket) => {
   socket.on('startGame', () => { if (!currentRoom || !rooms[currentRoom]) return; if (rooms[currentRoom].host !== socket.id) { socket.emit('gameError', '只有房主可以开始游戏'); return; } const room = rooms[currentRoom]; if (room.players.filter(p => !p.isAI).length + room.settings.aiCount < 2) { socket.emit('gameError', '至少需要 2 名玩家（含 AI）才能开始游戏！'); return; } startGame(currentRoom); });
   socket.on('action', ({ action, amount }) => { if (!currentRoom || !rooms[currentRoom]) return; processAction(currentRoom, socket.id, action, amount); });
   socket.on('nextRound', () => { if (!currentRoom || !rooms[currentRoom]) return; const room = rooms[currentRoom]; if (room.game && room.game.showdown) startRound(currentRoom); });
+  socket.on('toggleTeachingMode', () => {
+    if (!currentRoom || !rooms[currentRoom]) return;
+    const room = rooms[currentRoom];
+    if (room.host !== socket.id) return;
+    room.teachingMode = !room.teachingMode;
+    if (room.state === 'playing') broadcastState(currentRoom);
+    else io.to(currentRoom).emit('teachingModeChanged', room.teachingMode);
+  });
   socket.on('forceEndGame', () => { if (!currentRoom || !rooms[currentRoom]) return; const room = rooms[currentRoom]; const humanCount = room.players.filter(p => !p.isAI && p.active).length; if (humanCount <= 1 || room.host === socket.id) { clearTurnTimer(room.game); room.game = null; room.state = 'waiting'; endGame(currentRoom, '对局已手动结束'); } });
   socket.on('leaveRoom', () => handleLeave(socket));
   socket.on('disconnect', () => handleLeave(socket));

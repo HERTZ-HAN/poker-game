@@ -164,6 +164,78 @@
   @keyframes fadeUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
   .hidden { display: none !important; }
 
+  /* 教学面板：默认折叠，点击展开 */
+  .teach-panel { position: fixed; left: 8px; bottom: 135px; width: 160px; background: rgba(8,12,25,0.94); border: 1px solid rgba(100,200,255,0.35); border-radius: 10px; z-index: 20; backdrop-filter: blur(4px); overflow: hidden; max-height: 34px; transition: max-height 0.35s cubic-bezier(0.4,0,0.2,1), box-shadow 0.25s; }
+  .teach-panel.expanded { max-height: 640px; box-shadow: 0 6px 28px rgba(0,0,0,0.75); }
+  .teach-header { display: flex; align-items: center; padding: 7px 10px; cursor: pointer; gap: 5px; min-height: 34px; user-select: none; }
+  .teach-header-title { color: #7dd3fc; font-size: 9px; font-weight: 900; letter-spacing: 1px; flex-shrink: 0; }
+  .teach-header-pct { font-size: 13px; font-weight: 900; color: #a0b4d0; flex: 1; text-align: center; transition: color 0.4s; }
+  .teach-toggle-icon { color: rgba(100,200,255,0.55); font-size: 9px; flex-shrink: 0; transition: transform 0.35s; line-height: 1; }
+  .teach-panel.expanded .teach-toggle-icon { transform: rotate(180deg); }
+  .teach-body { padding: 0 10px 10px; border-top: 1px solid rgba(100,200,255,0.15); }
+  .win-pct { font-size: 24px; font-weight: 900; text-align: center; text-shadow: 0 0 10px currentColor; transition: color 0.5s; }
+  .win-label { font-size: 9px; color: #a0b4d0; text-align: center; margin-bottom: 6px; }
+  .strength-bar-bg { background: rgba(255,255,255,0.1); border-radius: 4px; height: 6px; overflow: hidden; margin: 4px 0 2px; }
+  .strength-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s, background 0.5s; }
+  .strength-labels { font-size: 9px; color: #a0b4d0; display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .outs-info { font-size: 10px; color: #fbbf24; text-align: center; min-height: 14px; }
+  .teach-tip { font-size: 10px; color: #d0dced; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 6px; margin-top: 5px; line-height: 1.5; }
+  .teach-toggle-row { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; color: #d0dced; font-size: 13px; font-weight: bold; }
+  .toggle-switch { position: relative; width: 44px; height: 24px; cursor: pointer; }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-track { position: absolute; inset: 0; background: rgba(255,255,255,0.1); border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); transition: background 0.3s; }
+  .toggle-thumb { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: transform 0.3s; }
+  .toggle-switch input:checked ~ .toggle-track { background: rgba(100,200,255,0.4); border-color: #7dd3fc; }
+  .toggle-switch input:checked ~ .toggle-thumb { transform: translateX(20px); }
+
+  /* ── 导师风格按钮 ── */
+  .style-btns { display: flex; gap: 4px; margin-bottom: 6px; }
+  .style-btn { flex: 1; padding: 3px 0; border-radius: 4px; border: 1px solid rgba(100,200,255,0.3); background: rgba(100,200,255,0.05); color: #7dd3fc; font-size: 8px; font-weight: 900; cursor: pointer; transition: all 0.2s; line-height: 1.4; }
+  .style-btn.active { background: rgba(100,200,255,0.25); border-color: #7dd3fc; box-shadow: 0 0 6px rgba(100,200,255,0.3); }
+  .mentor-panel { margin-top: 6px; border-top: 1px solid rgba(100,200,255,0.15); padding-top: 6px; }
+  .mentor-slot { display: flex; align-items: flex-start; gap: 5px; margin-bottom: 7px; }
+  .mentor-avatar { font-size: 18px; flex-shrink: 0; line-height: 1; }
+  .mentor-advice { font-size: 9px; color: #e2e8f0; line-height: 1.5; }
+  .mentor-name-tag { font-size: 8px; color: #7dd3fc; font-weight: 900; margin-bottom: 2px; }
+  /* ── 导师选择弹窗 ── */
+  .mentor-select-title { font-size: 16px; color: var(--gold); text-align: center; margin-bottom: 4px; font-weight: 900; }
+  .mentor-select-sub { font-size: 11px; color: #a0b4d0; text-align: center; margin-bottom: 14px; line-height: 1.5; }
+  .mentor-card { border: 1px solid rgba(212,168,67,0.3); border-radius: 10px; padding: 12px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; background: rgba(255,255,255,0.03); }
+  .mentor-card:hover { background: rgba(212,168,67,0.1); border-color: var(--gold); transform: scale(1.02); }
+  .mentor-card:active { transform: scale(0.98); }
+  .mentor-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .mentor-card-avatar { font-size: 32px; line-height: 1; }
+  .mentor-card-name { font-size: 15px; font-weight: 900; color: #fff; }
+  .mentor-card-title { font-size: 11px; color: var(--gold); margin-top: 2px; }
+  .mentor-card-bio { font-size: 10px; color: #7dd3fc; line-height: 1.5; margin: 4px 0 6px; }
+  .mentor-card-tip { font-size: 10px; color: #a0b4d0; line-height: 1.6; border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 6px; }
+  /* ── 导师加入通知 ── */
+  .mentor-notify { position: fixed; top: 52px; left: 50%; transform: translateX(-50%); background: rgba(10,15,28,0.97); border: 1px solid var(--gold); border-radius: 10px; padding: 10px 16px; z-index: 500; display: flex; align-items: center; gap: 10px; max-width: 280px; width: 90%; box-shadow: 0 4px 20px rgba(0,0,0,0.7); animation: fadeUp 0.4s; }
+  .mentor-notify-avatar { font-size: 26px; flex-shrink: 0; }
+  .mentor-notify-text { font-size: 10px; color: #d0dced; line-height: 1.6; }
+  .mentor-notify-name { font-size: 12px; font-weight: 900; color: var(--gold); margin-bottom: 2px; }
+
+  /* ── 徽章 ── */
+  .badge { display: inline-block; font-size: 9px; padding: 1px 5px; border-radius: 4px; margin-left: 4px; font-weight: 900; vertical-align: middle; }
+  .ai-badge { background: rgba(125,211,252,0.15); color: #7dd3fc; border: 1px solid rgba(125,211,252,0.4); }
+  .host-badge { background: rgba(212,168,67,0.2); color: var(--gold); border: 1px solid rgba(212,168,67,0.5); }
+  .dealer-badge { background: var(--gold); color: #000; padding: 1px 4px; }
+
+  /* ── 摊牌结果 ── */
+  .winner-line { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .wname { font-size: 15px; font-weight: 900; color: #fbbf24; white-space: nowrap; }
+  .whand { font-size: 11px; color: #a0b4d0; flex: 1; text-align: center; }
+  .wamount { font-size: 15px; font-weight: 900; color: #4ade80; white-space: nowrap; }
+  .btn-next { display: block; width: 100%; margin-top: 12px; padding: 10px 0; background: linear-gradient(135deg, #d4a843, #b8912e); border: none; border-radius: 8px; color: var(--bg); font-size: 15px; font-weight: 900; letter-spacing: 2px; cursor: pointer; }
+  .btn-next:hover { filter: brightness(1.15); }
+
+  /* ── 排行榜 / 计分板 ── */
+  .profit-pos { color: #4ade80; font-weight: 900; }
+  .profit-neg { color: #ef4444; font-weight: 900; }
+  .sb-chips { font-weight: 900; color: var(--gold); }
+  .sb-row.dead { opacity: 0.4; }
+  .hand-name { font-size: 10px; margin-top: 2px; font-weight: 900; }
+
   @media (max-width: 600px) {
     .header { padding: 0 8px; }
     .header-left span { display: inline-block; font-size: 11px;}
@@ -194,10 +266,17 @@
   <div class="modal-box">
     <h2>⚙️ 游戏质感设置</h2>
     <div class="audio-row">
+      <label><input type="checkbox" id="bgmEnable" checked onchange="updateAudioSettings()"> 开启背景音乐</label>
+    </div>
+    <div class="audio-row">
+      <span>BGM 音量</span>
+      <input type="range" id="bgmVol" class="vol-slider" min="0" max="1" step="0.05" value="0.25" oninput="updateAudioSettings()">
+    </div>
+    <div class="audio-row">
       <label><input type="checkbox" id="sfxEnable" checked onchange="updateAudioSettings()"> 开启打击音效</label>
     </div>
     <div class="audio-row">
-      <span>音量调节</span>
+      <span>音效音量</span>
       <input type="range" id="sfxVol" class="vol-slider" min="0" max="1" step="0.05" value="0.8" oninput="updateAudioSettings()">
     </div>
     <button class="btn-gold" onclick="$('settingsModal').classList.add('hidden')">完 成</button>
@@ -230,6 +309,19 @@
     <div class="scoreboard" id="globalScoreboardList"></div>
     <button class="btn-gold" onclick="$('globalLeaderboardModal').classList.add('hidden')">关 闭</button>
   </div>
+</div>
+
+<div id="mentorSelectModal" class="modal-mask hidden">
+  <div class="modal-box" style="max-width:360px;">
+    <div class="mentor-select-title" id="mentorSelectTitle">选择你的导师</div>
+    <div class="mentor-select-sub" id="mentorSelectSub">从三位顾问中选择一位，他将全程为你指点迷津</div>
+    <div id="mentorCardList"></div>
+  </div>
+</div>
+
+<div id="mentorNotify" class="mentor-notify hidden">
+  <div class="mentor-notify-avatar" id="mentorNotifyAvatar">🎓</div>
+  <div class="mentor-notify-text"><div class="mentor-notify-name" id="mentorNotifyName"></div><div id="mentorNotifyMsg"></div></div>
 </div>
 
 <div id="lobbyScreen" class="lobby">
@@ -275,6 +367,14 @@
     <div class="room-code-display" id="roomCodeDisplay">-----</div>
     <div class="player-list" id="playerList"></div>
     <button id="startBtn" class="btn-gold hidden" onclick="doStart()" style="margin-top:14px;">开始游戏</button>
+    <div id="teachingToggleRow" class="teach-toggle-row hidden">
+      <span>📚 教学模式</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="teachingToggle" onchange="toggleTeaching()">
+        <span class="toggle-track"></span>
+        <span class="toggle-thumb"></span>
+      </label>
+    </div>
     <button class="btn-outline" onclick="doLeave()" style="margin-top:10px;">离开房间</button>
   </div>
 </div>
@@ -326,6 +426,27 @@
     <span id="aiStatusText" style="color:#7dd3fc;font-size:11px;font-weight:bold;">AI 思考中...</span>
   </div>
   
+  <div id="teachPanel" class="teach-panel hidden">
+    <div class="teach-header" onclick="toggleTeachPanel()">
+      <span class="teach-header-title">📚 教学</span>
+      <span class="teach-header-pct" id="teachWinPctMini">--%</span>
+      <span class="teach-toggle-icon">▼</span>
+    </div>
+    <div class="teach-body">
+      <div class="style-btns">
+        <button class="style-btn active" id="styleBtnFun" onclick="setTeachStyle('fun')">🐟欢乐</button>
+        <button class="style-btn" id="styleBtnMid" onclick="setTeachStyle('mid')">🦊江湖</button>
+        <button class="style-btn" id="styleBtnPro" onclick="setTeachStyle('pro')">🦈专业</button>
+      </div>
+      <div class="win-pct" id="teachWinPct">--%</div>
+      <div class="win-label">胜率估算</div>
+      <div class="strength-bar-bg"><div class="strength-bar-fill" id="strengthBarFill" style="width:0%;background:#555"></div></div>
+      <div class="strength-labels"><span id="strengthText">--</span><span id="strengthRank"></span></div>
+      <div class="outs-info" id="outsInfo"></div>
+      <div class="teach-tip" id="teachTip"></div>
+      <div class="mentor-panel" id="mentorPanel" style="display:none"></div>
+    </div>
+  </div>
   <div id="showdownOverlay" class="showdown-overlay hidden"></div>
   
   <div class="log-panel">
@@ -349,8 +470,16 @@ function $(id) { return document.getElementById(id); }
 
 let sfxVol = 0.8;
 let sfxEnabled = true;
+let bgmVol = 0.25;
+let bgmEnabled = true;
 let currentRoundTracking = 0;
 let animatedCards = new Set();
+let teachStyle = 'fun'; // 'fun' | 'mid' | 'pro'
+let myMentors = [];
+let hasShownRound1Selection = false;
+let hasShownRound3Selection = false;
+let lowChipsMentorAdded = false;
+let teachPanelExpanded = false;
 const socket = io();
 let myId = null;
 let currentState = null;
@@ -379,6 +508,11 @@ function saveNameHistory(name) {
 function updateAudioSettings() {
   sfxEnabled = $('sfxEnable').checked;
   sfxVol = +$('sfxVol').value;
+  const newBgmEnabled = $('bgmEnable').checked;
+  BGM.setVolume(+$('bgmVol').value);
+  if (newBgmEnabled && !bgmEnabled) { bgmEnabled = true; if (currentState) BGM.start(); }
+  else if (!newBgmEnabled && bgmEnabled) { bgmEnabled = false; BGM.stop(); }
+  bgmEnabled = newBgmEnabled;
 }
 
 function tiltCard(e, el) {
@@ -451,26 +585,645 @@ const SFX = {
   play(type) {
     try { this.resume(); } catch (e) {}
     switch(type) {
-      case 'fold': this.tone(400,0.15,'sine',0.12); this.tone(300,0.2,'sine',0.08,0.08); this.callChain = 0; break;
-      case 'check': this.tone(800,0.08,'triangle',0.15); this.tone(1000,0.06,'triangle',0.1,0.06); this.callChain = 0; break;
-      case 'call': 
+      case 'fold':
+        this.tone(480,0.18,'sine',0.14); this.tone(360,0.22,'sine',0.11,0.13); this.tone(240,0.32,'sine',0.08,0.28);
+        this.noise(0.15,0.06,true); this.callChain = 0; break;
+      case 'check':
+        this.noise(0.025,0.22); this.tone(1300,0.05,'triangle',0.13); this.tone(800,0.04,'triangle',0.06,0.03);
+        this.callChain = 0; break;
+      case 'call': {
         this.callChain = Math.min(this.callChain + 1, 10);
         const pitch = 800 * Math.pow(1.08, this.callChain);
-        this.noise(0.04, 0.1); this.tone(pitch, 0.06, 'square', 0.08); this.tone(pitch*1.5, 0.08, 'sine', 0.05, 0.02); break;
-      case 'raise': this.callChain = 0; this.tone(600,0.08,'sawtooth',0.08); this.tone(900,0.08,'sawtooth',0.08,0.06); this.tone(1500,0.15,'sawtooth',0.1,0.12); break;
-      case 'allin': this.noise(0.4, 0.4, true); this.tone(200, 0.6, 'square', 0.3, 0, 20); break;
-      case 'cardFlip': this.noise(0.05, 0.2); this.tone(2000, 0.04, 'triangle', 0.1, 0, 1000); break;
-      case 'win': [523,659,784,1047,1318].forEach((n,i)=>{this.tone(n,0.3,'triangle',0.15,i*0.08);}); break;
+        this.noise(0.03,0.18); this.tone(pitch,0.05,'square',0.1); this.tone(pitch*1.5,0.07,'sine',0.06,0.02); this.tone(pitch*0.75,0.08,'triangle',0.04,0.04); break; }
+      case 'raise':
+        this.callChain = 0; this.noise(0.04,0.22);
+        this.tone(500,0.07,'sawtooth',0.1); this.tone(800,0.07,'sawtooth',0.1,0.07);
+        this.tone(1300,0.1,'sawtooth',0.12,0.13); this.tone(2000,0.15,'sawtooth',0.1,0.2); break;
+      case 'allin':
+        // 第一波：机枪警报
+        for(let i=0;i<8;i++) this.tone(1400+(i%2)*600,0.035,'square',0.18,i*0.042);
+        // 第二波：上升尖叫扫频
+        this.tone(220,0.65,'sawtooth',0.32,0.08,4200); this.tone(280,0.58,'sawtooth',0.26,0.13,4800);
+        // 第三波：超级低音爆炸
+        this.noise(1.0,0.75,true); this.tone(55,1.1,'square',0.45,0,22); this.tone(82,0.9,'square',0.32,0.05,28);
+        // 第四波：混沌高频
+        this.tone(3200,0.55,'sawtooth',0.16,0.28,140); this.tone(3800,0.45,'sawtooth',0.13,0.33,90);
+        // 第五波：冲击余震
+        this.tone(440,0.9,'square',0.22,0.42,52); this.tone(330,0.7,'square',0.16,0.55,40); break;
+      case 'cardFlip':
+        this.noise(0.04,0.28); this.tone(2800,0.035,'triangle',0.13,0,700); this.tone(1600,0.04,'sine',0.06,0.02); break;
+      case 'win':
+        [523,659,784,1047,1318,1568].forEach((n,i)=>this.tone(n,0.3,'triangle',0.14,i*0.07));
+        [784,1047,1318,1568,2093].forEach((n,i)=>this.tone(n,0.2,'sine',0.07,0.43+i*0.055));
+        this.tone(130,0.55,'triangle',0.18,0.06); this.tone(196,0.42,'triangle',0.12,0.16); break;
       case 'click': this.tone(1100,0.04,'square',0.08); break;
     }
   }
 };
 
+const BGM = {
+  ctx: null, gainNode: null, playing: false, _loopTimer: null,
+  currentMood: 'normal', pendingMood: null, _victoryLoopsLeft: 0, _moodBeforeVictory: 'normal',
+  _moods: {
+    normal:  { bpm: 72,  prog: [
+      { chord: [220.0,261.6,329.6,392.0], bass: 110.0 },
+      { chord: [174.6,220.0,261.6,349.2], bass: 87.3  },
+      { chord: [261.6,329.6,392.0,523.2], bass: 130.8 },
+      { chord: [164.8,207.7,246.9,311.1], bass: 82.4  }]},
+    tense:   { bpm: 84,  prog: [
+      { chord: [146.8,185.0,220.0,293.7], bass: 73.4 },
+      { chord: [116.5,146.8,174.6,233.1], bass: 58.3 },
+      { chord: [196.0,246.9,293.7,392.0], bass: 98.0 },
+      { chord: [110.0,138.6,164.8,207.7], bass: 55.0 }]},
+    danger:  { bpm: 98,  prog: [
+      { chord: [123.5,155.6,185.0,246.9], bass: 61.7 },
+      { chord: [196.0,246.9,293.7,392.0], bass: 98.0 },
+      { chord: [164.8,196.0,246.9,329.6], bass: 82.4 },
+      { chord: [184.9,233.1,277.2,369.9], bass: 92.5 }]},
+    victory: { bpm: 92,  prog: [
+      { chord: [261.6,329.6,392.0,523.2], bass: 130.8 },
+      { chord: [196.0,246.9,293.7,392.0], bass: 98.0  },
+      { chord: [220.0,261.6,329.6,392.0], bass: 110.0 },
+      { chord: [174.6,220.0,261.6,349.2], bass: 87.3  }]},
+  },
+  _getCtx() {
+    if (!this.ctx) {
+      this.ctx = SFX.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      this.gainNode = this.ctx.createGain();
+      this.gainNode.gain.value = bgmVol;
+      this.gainNode.connect(this.ctx.destination);
+    }
+    return this.ctx;
+  },
+  start() {
+    if (!bgmEnabled || this.playing) return;
+    const ctx = this._getCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    this.playing = true;
+    this._loop(ctx.currentTime);
+  },
+  stop() {
+    this.playing = false;
+    if (this._loopTimer) { clearTimeout(this._loopTimer); this._loopTimer = null; }
+    if (this.gainNode && this.ctx) {
+      const t = this.ctx.currentTime;
+      this.gainNode.gain.setValueAtTime(this.gainNode.gain.value, t);
+      this.gainNode.gain.linearRampToValueAtTime(0, t + 1.5);
+      setTimeout(() => { if (this.gainNode) this.gainNode.gain.value = bgmVol; }, 2000);
+    }
+  },
+  setMood(mood) {
+    if (mood === this.currentMood && !this.pendingMood) return;
+    if (mood === 'victory' && this.currentMood !== 'victory') {
+      this._moodBeforeVictory = this.currentMood;
+      this._victoryLoopsLeft = 1;
+    }
+    this.pendingMood = mood;
+  },
+  setVolume(v) {
+    bgmVol = v;
+    if (this.gainNode && this.playing) this.gainNode.gain.value = v;
+  },
+  _note(freq, t, dur, type='sine', vol=0.06) {
+    if (!this.playing || !this.ctx) return;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.1);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(this.gainNode);
+    o.start(t); o.stop(t + dur + 0.05);
+  },
+  _loop(startTime) {
+    if (!this.playing) return;
+    if (this.pendingMood) { this.currentMood = this.pendingMood; this.pendingMood = null; }
+    if (this.currentMood === 'victory') {
+      this._victoryLoopsLeft--;
+      if (this._victoryLoopsLeft <= 0) this.pendingMood = this._moodBeforeVictory;
+    }
+    const mood = this._moods[this.currentMood];
+    const beat = 60 / mood.bpm, bar = beat * 4;
+    mood.prog.forEach(({ chord, bass }, ci) => {
+      const t = startTime + ci * bar;
+      chord.forEach(f => this._note(f, t, bar * 0.85, 'sine', 0.04));
+      this._note(bass, t, beat * 0.8, 'triangle', 0.13);
+      this._note(bass, t + beat * 2, beat * 0.8, 'triangle', 0.10);
+      if (this.currentMood === 'victory') {
+        this._note(chord[2], t + beat, beat * 0.3, 'triangle', 0.06);
+        this._note(chord[3], t + beat * 3, beat * 0.3, 'triangle', 0.05);
+      } else if (this.currentMood === 'danger') {
+        this._note(chord[0] * 1.5, t + beat * 0.5, beat * 0.18, 'square', 0.025);
+        this._note(chord[0] * 1.5, t + beat * 2.5, beat * 0.18, 'square', 0.025);
+      } else {
+        this._note(chord[1] * 2, t + beat, beat * 0.25, 'sine', 0.03);
+        this._note(chord[1] * 2, t + beat * 3, beat * 0.25, 'sine', 0.03);
+      }
+    });
+    const loopDur = bar * mood.prog.length;
+    const delay = (startTime + loopDur - this.ctx.currentTime - 0.2) * 1000;
+    this._loopTimer = setTimeout(() => { if (this.playing) this._loop(startTime + loopDur); }, Math.max(100, delay));
+  }
+};
+
+// ── 教学模式：客户端牌力计算 ──
+const CLI_RV = {2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:9,10:10,J:11,Q:12,K:13,A:14};
+const CLI_SUITS = ['♠','♥','♦','♣'], CLI_RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const HAND_NAMES = ['高牌','一对','两对','三条','顺子','同花','葫芦','四条','同花顺','皇家同花顺'];
+
+function cliEvalFive(cards) {
+  const vals = cards.map(c => CLI_RV[c.rank]).sort((a,b) => b-a);
+  const suits = cards.map(c => c.suit);
+  const isFlush = suits.every(s => s === suits[0]);
+  const uniq = [...new Set(vals)].sort((a,b) => b-a);
+  let isStraight = false, sh = 0;
+  if (uniq.length === 5) {
+    if (uniq[0]-uniq[4] === 4) { isStraight = true; sh = uniq[0]; }
+    if (uniq[0]===14&&uniq[1]===5&&uniq[4]===2) { isStraight = true; sh = 5; }
+  }
+  const cnt = {}; vals.forEach(v => cnt[v]=(cnt[v]||0)+1);
+  const g = Object.entries(cnt).map(([v,c])=>({val:+v,count:c})).sort((a,b)=>b.count-a.count||b.val-a.val);
+  if (isFlush&&isStraight&&sh===14) return 9;
+  if (isFlush&&isStraight) return 8;
+  if (g[0].count===4) return 7;
+  if (g[0].count===3&&g[1].count===2) return 6;
+  if (isFlush) return 5;
+  if (isStraight) return 4;
+  if (g[0].count===3) return 3;
+  if (g[0].count===2&&g[1].count===2) return 2;
+  if (g[0].count===2) return 1;
+  return 0;
+}
+function cliCombos(arr, k) {
+  if (k===0) return [[]]; if (!arr.length) return [];
+  const [f,...r] = arr;
+  return [...cliCombos(r,k-1).map(c=>[f,...c]),...cliCombos(r,k)];
+}
+function cliEval(cards) {
+  if (cards.length < 5) return 0;
+  let best = -1;
+  for (const c of cliCombos(cards,5)) { const r=cliEvalFive(c); if(r>best) best=r; }
+  return best;
+}
+function getFullDeck() {
+  const d = []; for(const s of CLI_SUITS) for(const r of CLI_RANKS) d.push({rank:r,suit:s}); return d;
+}
+function monteCarloWinRate(myCards, community, oppCount, N=500) {
+  if (!myCards||myCards.length<2||!myCards[0].rank) return null;
+  const known = new Set([...myCards,...community].map(c=>`${c.rank}-${c.suit}`));
+  const remaining = getFullDeck().filter(c=>!known.has(`${c.rank}-${c.suit}`));
+  const commNeeded = 5 - community.length;
+  let wins = 0;
+  for (let i=0; i<N; i++) {
+    const deck = [...remaining];
+    for (let j=deck.length-1;j>0;j--) { const k=Math.floor(Math.random()*(j+1)); [deck[j],deck[k]]=[deck[k],deck[j]]; }
+    let di = 0;
+    const opps = [];
+    for (let o=0;o<oppCount;o++) opps.push([deck[di++],deck[di++]]);
+    const fc = [...community]; for(let c=0;c<commNeeded;c++) fc.push(deck[di++]);
+    const myR = cliEval([...myCards,...fc]);
+    let win = true;
+    for (const opp of opps) { if (cliEval([...opp,...fc]) >= myR) { win=false; break; } }
+    if (win) wins++;
+  }
+  return Math.round(wins/N*100);
+}
+function calcOuts(myCards, community) {
+  if (!myCards||myCards.length<2||community.length<3) return null;
+  const known = new Set([...myCards,...community].map(c=>`${c.rank}-${c.suit}`));
+  const remaining = getFullDeck().filter(c=>!known.has(`${c.rank}-${c.suit}`));
+  const cur = cliEval([...myCards,...community]);
+  let outs = 0;
+  for (const card of remaining) { if (cliEval([...myCards,...community,card]) > cur) outs++; }
+  return outs;
+}
+
+const TIPS = {
+  premium: {
+    fun: { icon:'🔥', text:'欧皇降临！AA/KK/AK不梭哈是棒槌！冲就完了！' },
+    mid: { icon:'🔥', text:'翻前顶级手牌，3-bet价值最大化，别怕别人跑' },
+    pro: { icon:'♠', text:'Premium hands: 3-bet/4-bet for value，翻前EV最大化' },
+  },
+  trash: {
+    fun: { icon:'🚮', text:'72o！宇宙最臭手牌！不在大盲免费看？直接扔！' },
+    mid: { icon:'🗑️', text:'72o无法连牌无法同花，大多数位置直接弃牌' },
+    pro: { icon:'🗑️', text:'72o VPIP期望负数，UTG到CO位直接fold' },
+  },
+  short: {
+    fun: { icon:'⚡', text:'短码在家！筹码不到10bb就梭哈，等死不如搏命！' },
+    mid: { icon:'⚡', text:'短码模式！≤10BB时改用推折策略，选好手牌全压' },
+    pro: { icon:'⚡', text:'Stack ≤10BB: push/fold模式，用nash均衡最优范围' },
+  },
+  flush_draw: {
+    fun: { icon:'🎯', text:'同花听牌！9张outs约19%！算好赔率再跟，别瞎冲！' },
+    mid: { icon:'🎯', text:'同花听牌9out，翻牌约19%，根据锅赔决定跟还是加' },
+    pro: { icon:'🎯', text:'Flush draw: 约35%双街胜率，考虑implied odds决策' },
+  },
+  str_draw: {
+    fun: { icon:'📏', text:'顺子听牌！两端8张out约17%，锅赔够才跟哦！' },
+    mid: { icon:'📏', text:'两端顺子8out，约17%，半诈唬加注有时比跟更优' },
+    pro: { icon:'📏', text:'OESD 8 outs，semi-bluff价值可能优于calling' },
+  },
+  position: {
+    fun: { icon:'🗺️', text:'位置就是钱！坐庄最爽，最后行动信息大优！' },
+    mid: { icon:'🗺️', text:'位置优势显著，后手位可以多偷盲、多范围延伸' },
+    pro: { icon:'🗺️', text:'Positional advantage: IP时range可扩大10-15%' },
+  },
+  bb_pos: {
+    fun: { icon:'🎰', text:'大盲最难打！每局都是逆位，跟注要谨慎点！' },
+    mid: { icon:'🎰', text:'大盲逆位翻后，3-bet宽度收窄，多用小额跟注' },
+    pro: { icon:'🎰', text:'BB defend vs steal: 用MDF计算最低防守频率' },
+  },
+  pot_odds: {
+    fun: { icon:'🧮', text:'快算锅赔！跟注额÷(锅+跟注)要小于你的胜率！' },
+    mid: { icon:'🧮', text:'跟注前算锅赔，配合隐含赔率决策价值更准确' },
+    pro: { icon:'🧮', text:'Pot odds + implied odds，结合range equity计算EV' },
+  },
+  strong: {
+    fun: { icon:'💪', text:'手牌超强！别让他们免费看牌，薄注下起来！' },
+    mid: { icon:'💪', text:'强牌建锅，适当下注保护并薄价值，别慢打' },
+    pro: { icon:'💪', text:'Strong made hand: 3-street value build，警惕reverse implied odds' },
+  },
+  danger: {
+    fun: { icon:'🚨', text:'血量告急！收紧范围，等大牌再赌命！' },
+    mid: { icon:'🚨', text:'筹码危险区，缩减参与范围，等待高EV机会反扑' },
+    pro: { icon:'🚨', text:'Stack < 30%: tighten range，避免coin flip，等强牌push' },
+  },
+  bluff: {
+    fun: { icon:'🃏', text:'可以诈唬！但要有故事线，公共牌得配合你！' },
+    mid: { icon:'🃏', text:'诈唬时确保有故事线，配合公共牌和你的翻前range' },
+    pro: { icon:'🃏', text:'Bluff频率遵循MDF，选择blockers好的牌诈唬' },
+  },
+};
+function getContextualTip(myCards, community, me, state) {
+  if (!myCards||!myCards[0]?.rank) return null;
+  const v1=CLI_RV[myCards[0].rank], v2=CLI_RV[myCards[1].rank];
+  const bb = state.bigBlind||20;
+  const s = teachStyle || 'fun';
+  if (me.chips < bb*10 && !me.allIn) return TIPS.short[s];
+  if (community.length === 0) {
+    if ((v1===14&&v2===14)||(v1===13&&v2===13)||(Math.max(v1,v2)===14&&Math.min(v1,v2)===13)) return TIPS.premium[s];
+    if (v1===2&&v2===7||v1===7&&v2===2) return TIPS.trash[s];
+    const alive = state.players.filter(p=>p.active&&!p.folded);
+    const myPos = alive.findIndex(p=>p.id===me.id);
+    const dPos = alive.findIndex(p=>p.seatIndex===state.dealer);
+    const fromDealer = (myPos-dPos+alive.length)%alive.length;
+    if (fromDealer===2) return TIPS.bb_pos[s];
+    if (fromDealer===0||fromDealer===1) return TIPS.position[s];
+  }
+  if (community.length >= 3) {
+    const all = [...myCards,...community];
+    const sc = {}; all.forEach(c=>sc[c.suit]=(sc[c.suit]||0)+1);
+    if (Object.values(sc).some(c=>c===4)) return TIPS.flush_draw[s];
+    const vs = [...new Set(all.map(c=>CLI_RV[c.rank]))].sort((a,b)=>a-b);
+    for (let i=0;i<=vs.length-4;i++) if(vs[i+3]-vs[i]<=4) return TIPS.str_draw[s];
+    const rank = cliEval(all);
+    if (rank>=3) return TIPS.strong[s];
+    if (rank>=1) return TIPS.pot_odds[s];
+  }
+  const ratio = me.chips/(state.startChips||1000);
+  if (ratio<0.3) return TIPS.danger[s];
+  return TIPS.bluff[s];
+}
+
+const ADVISORS = [
+  { id:'ivey', name:'Phil Ivey', title:'世界扑克之神', avatar:'🦅',
+    bio:'公认的世界第一全能牌手，涵盖所有赛事形式，以超强读牌和心理战术闻名，低调却令所有对手忌惮。',
+    tips:{
+      monster:'翻前大牌做好慢打设计，引导对手建锅，不要吓跑薄价值',
+      strong: '三街价值下注，大小控制在65-75%锅，让对手在边缘上保持犹豫',
+      medium: '混合策略，部分check-call，保持range平衡，防被exploit',
+      weak:   '翻前最弱牌选择弃牌或小额诈唬，不要陷入高位跟注',
+      draw:   '强听牌选择半诈唬，兼顾当即赢得锅的概率和完成听牌的价值',
+      danger: '短码压力下推折策略最优，不计情绪，只看数学',
+  }},
+  { id:'doyle', name:'Doyle Brunson', title:'德州扑克祖师爷', avatar:'🤠',
+    bio:'两届WSOP主赛冠军，著有扑克圣经《超级系统》，职业生涯横跨半个世纪，是德州扑克发展史的活化石。',
+    tips:{
+      monster:'强牌慢慢来，别急着下大注，先让对方建立信心再捞',
+      strong: '持续下注，告诉对手你是认真的，但给他们留一点犹豫的空间',
+      medium: '中强牌就下中等注，既保护手牌又薄价值，不要全下也不要免费看',
+      weak:   '弱牌跟注就是慢性自杀，要么弃牌要么加注，二选一',
+      draw:   '听牌时候算好赔率，值得赌就赌，不值得就认栽',
+      danger: '筹码少了得打紧，宁可等一手好牌全压，也别慢慢耗死自己',
+  }},
+  { id:'hellmuth', name:'Phil Hellmuth', title:'14届WSOP金手链', avatar:'👑',
+    bio:'WSOP金手链纪录保持者，自称能预测对手手牌，情绪化但实战极为犀利，被称为"扑克坏小子"。',
+    tips:{
+      monster:'大牌大注！我只打最好的手牌，现在就是时候了！',
+      strong: '我知道我赢了，就是要让你付钱看我的牌！',
+      medium: '这手牌可以，但要小心暗三条，适度下注测一测',
+      weak:   '这手牌不好，但我能感觉到对手也不强，考虑下诈唬',
+      draw:   '要赌就全力，要退就果断，别磨磨蹭蹭',
+      danger: '危险！但我赢回来过更多！等好牌全压一次翻盘！',
+  }},
+  { id:'negreanu', name:'Daniel Negreanu', title:'扑克小魔王', avatar:'🎭',
+    bio:'六届WSOP金手链，以精准读取对手range和亲和力著称，职业生涯总奖金近5000万美元，是扑克界最受欢迎的明星。',
+    tips:{
+      monster:'感觉到他有牌！先小注吸引，再慢慢加大，让他误以为能赢',
+      strong: '多街价值，小注→中注→大注节奏感，让对手感觉跟单很划算',
+      medium: '现在他range很宽，中等牌选择薄注薄价值，控制pot size',
+      weak:   '他好像也没什么，小额探测注看看反应再决定要不要继续',
+      draw:   '有听牌就有故事，继续下注描述一个强牌叙事，让他fold',
+      danger: '筹码紧张但不是没机会！等合适时机用短码优势逼他做决定',
+  }},
+  { id:'ungar', name:'Stu Ungar', title:'扑克史上最强天才', avatar:'⚡',
+    bio:'史上唯一三届WSOP主赛冠军，天赋异禀的牌感令同期高手望尘莫及，被誉为有史以来最具天赋的扑克玩家。',
+    tips:{
+      monster:'慢打欺骗，引诱对手主动加注，在河牌用3-bet完成陷阱',
+      strong: '三街全压价值最大化，对手跟注范围足够宽就不要给机会跑路',
+      medium: '中等牌需要range平衡，加入check-raise欺骗频率防exploit',
+      weak:   '弱牌用blockers诈唬或直接弃牌，不要陷入高频跟注亏损',
+      draw:   '坚果听牌选择加注压制对手，次级听牌考虑call或fold',
+      danger: '短码时纯数学决策，情绪零干扰，找最大EV机会全压',
+  }},
+  { id:'gaojin', name:'高进', title:'赌神·豪情天下', avatar:'😎',
+    bio:'电影赌神系列传奇主角，凭借超凡记忆力和过人胆气纵横赌场，讲义气、重情义，从不为难小人物。',
+    tips:{
+      monster:'老子这手牌稳了！梭就完了！怕什么怕！',
+      strong: '感觉这把赢！大力加注压制对手，气势先赢一半！',
+      medium: '还凑合，下个中等注试试水，看看他们什么反应',
+      weak:   '这牌不行啊…但哥的运气从来不差，跟一把试试？',
+      draw:   '听牌！欧皇要降临了！冲！',
+      danger: '没事！当年哥更惨都赢回来了！等到好牌一把全压翻盘！',
+  }},
+  { id:'daozi', name:'陈刀仔', title:'赌侠·情义无价', avatar:'🎲',
+    bio:'电影赌侠男主，江湖出身却凭直觉和义气屡创奇迹，重感情、轻金钱，是赌场中最讲江湖道义的豪侠。',
+    tips:{
+      monster:'这把是天赐的！收着就是赢！慢慢来，等他上钩！',
+      strong: '兄弟的牌不错！一步一步加注，让他们亲手把钱推过来！',
+      medium: '还行啦，江湖人不贪心，薄注薄赢，积少成多！',
+      weak:   '这牌差了点意思，哥们义气归义气，牌差了就认栽！',
+      draw:   '同花顺！哥们的老朋友！跟就跟，赌运好的时候要敢！',
+      danger: '人生高低起伏，筹码少了就稳住！等到好牌，一把定乾坤！',
+  }},
+  { id:'jackma', name:'杰克马', title:'商业巨擘·风清扬', avatar:'🦁',
+    bio:'从英语老师到电商帝国缔造者，以"让天下没有难做的生意"为使命，颠覆式思维让无数人相信梦想的力量。',
+    tips:{
+      monster:'今天我们不是来打牌的，是来让对手弃牌的！手握大牌就要建立威慑！',
+      strong: '机会来了就要放大投入！强牌就要让每一分筹码都产生价值！',
+      medium: '中等牌要做好进退两手准备，既能薄价值也能放弃，这叫战略灵活',
+      weak:   '失败不可怕，但不能在错误的时机赌注！弱牌就要懂得止损',
+      draw:   '我相信未来！听牌时候有足够赔率就投入，不赌就没有未来',
+      danger: '今天资本不足，但我说过，今天最难明天更难后天最美好！',
+  }},
+  { id:'xuejun', name:'雪君', title:'小X教主·顺势而为', avatar:'🤓',
+    bio:'手机行业的颠覆者，以极致性价比哲学重塑消费电子市场，善于在风口到来前精准布局，低调中透着野心。',
+    tips:{
+      monster:'Are you ok？这手牌太ok了！顺势而为，跟着感觉全力加注！',
+      strong: '专注、专注、再专注！强牌就要专注薄价值，一步一步来！',
+      medium: '人品爆发！中等牌用性价比策略：不多不少，薄注刚好',
+      weak:   '做到极致——做到极致就是弃牌！弱牌别硬撑！',
+      draw:   '天时地利人和！听牌就是天时，跟注就是地利，赢了就是人和！',
+      danger: '站在风口上猪都能飞起来，等一手顶级牌就是那阵风！',
+  }},
+  { id:'xiaoyu', name:'小雨姐', title:'电竞女神·犀利点评', avatar:'🌸',
+    bio:'顶级电竞解说，对战局节奏变化有极其敏锐的直觉，用最生动的语言让万人听懂复杂的对战逻辑。',
+    tips:{
+      monster:'哇这手牌太好了吧！快加注快加注！不然我替你可惜死了！',
+      strong: '有牌就要让人付钱看！不加注白瞎了这手好牌！',
+      medium: '还不错哦，薄注一下，也许对手会跟呢？试试嘛！',
+      weak:   '这手牌嘛……姐姐建议你直接扔了！别心疼！',
+      draw:   '快看！听牌了！赔率够吗够吗？够就冲啊！',
+      danger: '血量低了诶！别急别急，等好牌机会来了！姐支持你！',
+  }},
+  { id:'xujiahao', name:'许佳豪', title:'职业选手·稳如泰山', avatar:'🎯',
+    bio:'中国顶级职业扑克选手，以深厚的理论功底和严谨的数学分析著称，长期保持稳定盈利，是国内GTO研究先驱。',
+    tips:{
+      monster:'坚果手牌：慢打或小注诱导，三街价值最大化，不要吓跑鱼',
+      strong: '强牌下注密度：flop 60% / turn 70% / river push，标准价值线路',
+      medium: '中等牌：OOP优先check-call，IP适当下注，控制pot-size',
+      weak:   '弱牌：纯弃牌或低频用blockers诈唬，避免高频跟注亏损',
+      draw:   '坚果听牌半诈唬，次级听牌结合pot odds决策，不盲目call',
+      danger: '短码：用nash均衡推折范围，不偏离数学最优解',
+  }},
+  { id:'zhengfei', name:'正非叔', title:'华为教父·自强不息', avatar:'🔮',
+    bio:'通信科技巨头创始人，历经重重封锁与制裁依然屹立不倒，以"以客户为中心，以奋斗者为本"的长期主义闻名。',
+    tips:{
+      monster:'被围堵了依然屹立！大牌就要像旗舰产品一样亮出去，坚守价值！',
+      strong: '困难时期我们就是靠强势推进熬过来的，有牌就要持续下注不留退路',
+      medium: '战略要有耐心，中等牌打好节奏，稳扎稳打比激进更持久',
+      weak:   '鸡肋手牌就放弃，把资源集中到真正有优势的地方',
+      draw:   '听牌阶段就像技术攻关，保持投入，突破就在下一张牌',
+      danger: '越是危机越要冷静！我们比这更难的局面都挺过来了，等好牌反攻！',
+  }},
+  { id:'mingzhu', name:'明珠姐', title:'格力女王·铁腕掌舵', avatar:'👸',
+    bio:'家电行业女王，以铁腕风格将企业从濒危带到全球领先，"我从不后悔"是她最出名的金句，敢打硬仗不服输。',
+    tips:{
+      monster:'男人能做到的我一样做得到！大牌就要大注，把利润做到最大！',
+      strong: '做好就要卖出溢价！强牌绝不跳水甩卖，按价值收款！',
+      medium: '市场竞争靠的是品质，中等牌就下品质注，稳定获利',
+      weak:   '不好的就不要做！弱牌及时止损，避免拖累整盘局面',
+      draw:   '研发投入换技术突破！听牌就是在投资，赔率到了就跟！',
+      danger: '危机就是转机！筹码告急时反而要打出最强势的牌，气势不能输！',
+  }},
+  { id:'donge', name:'东哥', title:'电商大亨·农民本色', avatar:'🛒',
+    bio:'从农村白手起家，靠自营模式在电商红海中打出差异化，以极致执行力和物流布局改变了整个零售行业。',
+    tips:{
+      monster:'从村子里出来的人知道机会有多难得！大牌就要梭，不手软！',
+      strong: '自营模式就是比别人重，但就是能赢！强牌自己上，别代理出去！',
+      medium: '每一单都要算清楚成本，中等牌薄注控制风险，积少成多',
+      weak:   '做生意要务实，这手牌不行就认栽，别死撑面子',
+      draw:   '投资要看回报率！听牌就是赔率，值得就all in式跟注',
+      danger: '当年什么都没有还不是拼出来了！筹码少就打快节奏，等一手翻盘！',
+  }},
+  { id:'laoluo', name:'老罗锤', title:'真还传主角·交个朋友', avatar:'🎤',
+    bio:'英语老师、博主、手机创业者，背债数亿后直播还钱，"交个朋友"成为创业精神的代名词，屡败屡战从不认输。',
+    tips:{
+      monster:'我这个人最不喜欢欠别人的，但大牌这次我要欠对手一个全压！',
+      strong: '我做事认真，强牌就要认真下注，我承诺的价值一定兑现！',
+      medium: '反正我输过更多，中等牌就稳健打，交个朋友嘛',
+      weak:   '好汉不吃眼前亏，弱牌弃了，下一把好牌再来交朋友',
+      draw:   '锤子科技虽然没了但我还在！听牌就是希望，跟就完了！',
+      danger: '我欠了六个亿都还上了！这点筹码算什么！等好牌一把翻盘！',
+  }},
+];
+
+function getMentorSituation(myCards, community, me, state) {
+  if (!myCards || myCards.length < 2 || !myCards[0]?.rank) return 'medium';
+  const bb = state.bigBlind || 20;
+  if (me.chips < bb * 10 || (state.startChips && me.chips / state.startChips < 0.3)) return 'danger';
+  if (community.length === 0) {
+    const v1 = CLI_RV[myCards[0].rank], v2 = CLI_RV[myCards[1].rank];
+    if ((v1===14&&v2===14)||(v1===13&&v2===13)||(Math.max(v1,v2)===14&&Math.min(v1,v2)===13)) return 'monster';
+    if (Math.max(v1,v2) >= 11) return 'strong';
+    if (Math.max(v1,v2) >= 8) return 'medium';
+    return 'weak';
+  }
+  const rank = cliEval([...myCards, ...community]);
+  if (rank >= 6) return 'monster';
+  if (rank >= 3) return 'strong';
+  const all = [...myCards, ...community];
+  const sc = {}; all.forEach(c => sc[c.suit] = (sc[c.suit]||0)+1);
+  if (Object.values(sc).some(c => c >= 4)) return 'draw';
+  const vs = [...new Set(all.map(c => CLI_RV[c.rank]))].sort((a,b)=>a-b);
+  for (let i=0; i<=vs.length-4; i++) if (vs[i+3]-vs[i] <= 4) return 'draw';
+  if (rank >= 1) return 'medium';
+  return 'weak';
+}
+
+function toggleTeachPanel() {
+  teachPanelExpanded = !teachPanelExpanded;
+  const panel = $('teachPanel');
+  if (teachPanelExpanded) panel.classList.add('expanded');
+  else panel.classList.remove('expanded');
+}
+
+function setTeachStyle(style) {
+  teachStyle = style;
+  ['fun','mid','pro'].forEach(s => {
+    const btn = $('styleBtn' + s.charAt(0).toUpperCase() + s.slice(1));
+    if (btn) btn.classList.toggle('active', s === style);
+  });
+  if (currentState) updateTeachPanel(currentState);
+}
+
+function updateMentorPanel() {
+  const panel = $('mentorPanel');
+  if (!panel) return;
+  if (myMentors.length === 0) { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  let situation = 'medium';
+  if (currentState) {
+    const me = currentState.players.find(p => p.id === myId);
+    if (me) situation = getMentorSituation((me.cards||[]).filter(c=>c.rank), currentState.community, me, currentState);
+  }
+  panel.innerHTML = myMentors.map(m => `
+    <div class="mentor-slot">
+      <div class="mentor-avatar">${m.avatar}</div>
+      <div><div class="mentor-name-tag">${m.name}</div><div class="mentor-advice">${m.tips[situation]||m.tips.medium}</div></div>
+    </div>`).join('');
+}
+
+function showMentorNotification(mentor, isAuto) {
+  $('mentorNotifyAvatar').textContent = mentor.avatar;
+  $('mentorNotifyName').textContent = mentor.name + ' · ' + mentor.title;
+  $('mentorNotifyMsg').textContent = isAuto ? `系统紧急援助！${mentor.name}加入你的顾问团！` : `${mentor.name} 已加入你的顾问团！`;
+  const n = $('mentorNotify'); n.classList.remove('hidden');
+  setTimeout(() => n.classList.add('hidden'), 3500);
+}
+
+function showMentorSelection(context) {
+  if (!currentState?.teachingMode) return;
+  const usedIds = new Set(myMentors.map(m => m.id));
+  const available = ADVISORS.filter(a => !usedIds.has(a.id));
+  if (available.length === 0) return;
+  if (context === 'auto') {
+    const autoMentor = available[Math.floor(Math.random() * available.length)];
+    myMentors.push(autoMentor);
+    showMentorNotification(autoMentor, true);
+    updateMentorPanel();
+    return;
+  }
+  const shuffled = [...available].sort(() => Math.random() - 0.5).slice(0, 3);
+  $('mentorSelectTitle').textContent = context === 'start' ? '🎓 选择你的导师' : '🎓 再选一位导师';
+  $('mentorSelectSub').textContent = context === 'start'
+    ? '开局选一位顾问，他将全程为你指点迷津'
+    : '第三局到了，可以再增加一位顾问（累计最多2位）';
+  let situation = 'medium';
+  const me = currentState.players.find(p => p.id === myId);
+  if (me) situation = getMentorSituation((me.cards||[]).filter(c=>c.rank), currentState.community, me, currentState);
+  $('mentorCardList').innerHTML = shuffled.map(m => `
+    <div class="mentor-card" onclick="selectMentor('${m.id}')">
+      <div class="mentor-card-top">
+        <div class="mentor-card-avatar">${m.avatar}</div>
+        <div><div class="mentor-card-name">${m.name}</div><div class="mentor-card-title">${m.title}</div></div>
+      </div>
+      <div class="mentor-card-bio">${m.bio}</div>
+      <div class="mentor-card-tip">💬 ${m.tips[situation]||m.tips.medium}</div>
+    </div>`).join('');
+  $('mentorSelectModal').classList.remove('hidden');
+}
+
+function selectMentor(id) {
+  const mentor = ADVISORS.find(m => m.id === id);
+  if (!mentor) return;
+  myMentors.push(mentor);
+  $('mentorSelectModal').classList.add('hidden');
+  showMentorNotification(mentor, false);
+  updateMentorPanel();
+}
+
+let _teachSimTimer = null;
+
+// 进度条始终与胜率同步
+function _updateBar(pct) {
+  const col = pct > 60 ? '#4ade80' : pct > 40 ? '#fbbf24' : '#ef4444';
+  $('strengthBarFill').style.width = Math.min(100, pct) + '%';
+  $('strengthBarFill').style.background = col;
+}
+
+function updateTeachPanel(state) {
+  const panel = $('teachPanel');
+  if (!state.teachingMode) { panel.classList.add('hidden'); return; }
+  panel.classList.remove('hidden');
+  const me = state.players.find(p=>p.id===myId);
+  if (!me) return;
+  if (me.folded) {
+    $('teachWinPct').textContent='已弃牌'; $('teachWinPct').style.color='#a0b4d0';
+    $('teachWinPctMini').textContent='弃'; $('teachWinPctMini').style.color='#a0b4d0';
+    $('teachTip').innerHTML=''; $('outsInfo').textContent='';
+    $('strengthText').textContent='--'; $('strengthRank').textContent='';
+    _updateBar(0); return;
+  }
+  const myCards = (me.cards||[]).filter(c=>c.rank);
+  if (myCards.length < 2) { $('teachWinPct').textContent='--'; return; }
+  const community = state.community;
+  const oppCount = state.players.filter(p=>p.active&&!p.folded&&p.id!==myId).length;
+
+  // 手牌名称（仅显示，不驱动进度条）
+  let rank = -1;
+  if (community.length >= 3) {
+    rank = cliEval([...myCards,...community]);
+    $('strengthText').textContent = HAND_NAMES[rank];
+    $('strengthRank').textContent = `${rank}/9`;
+  } else {
+    $('strengthText').textContent = '翻牌前';
+    $('strengthRank').textContent = '';
+  }
+
+  // Outs
+  if (community.length>=3 && community.length<5 && rank>=0 && rank<3) {
+    const outs = calcOuts(myCards, community);
+    const unseenCards = 52 - 2 - community.length; // 翻牌圈47张, 转牌圈46张
+    $('outsInfo').textContent = outs>0 ? `🎯 ${outs} 张out (~${Math.round(outs/unseenCards*100)}%)` : '';
+  } else { $('outsInfo').textContent=''; }
+
+  // Tip
+  const tip = getContextualTip(myCards, community, me, state);
+  $('teachTip').innerHTML = tip ? `<span>${tip.icon}</span> ${tip.text}` : '';
+
+  // 翻牌前先用粗估值初始化进度条，避免闪烁
+  if (community.length === 0) {
+    const v1=CLI_RV[myCards[0].rank], v2=CLI_RV[myCards[1].rank];
+    const suited = myCards[0].suit===myCards[1].suit;
+    let est = Math.round((v1+v2-4)/24*55 + (suited?4:0));
+    est = Math.max(5, Math.min(60, Math.round(est / Math.max(1, oppCount*0.5+0.5))));
+    _updateBar(est);
+    $('teachWinPct').textContent = '计算中...';
+    $('teachWinPct').style.color = '#a0b4d0';
+    $('teachWinPctMini').textContent = '...'; $('teachWinPctMini').style.color = '#a0b4d0';
+  }
+
+  // 胜率 Monte Carlo（异步，完成后同步更新进度条+数字）
+  if (_teachSimTimer) clearTimeout(_teachSimTimer);
+  _teachSimTimer = setTimeout(()=>{
+    const pct = monteCarloWinRate(myCards, community, oppCount);
+    if (pct !== null) {
+      const col = pct>60?'#4ade80':pct>40?'#fbbf24':'#ef4444';
+      $('teachWinPct').textContent = pct + '%'; $('teachWinPct').style.color = col;
+      $('teachWinPctMini').textContent = pct + '%'; $('teachWinPctMini').style.color = col;
+      _updateBar(pct);
+    }
+  }, 30);
+
+  updateMentorPanel();
+}
+
 function getDynamicSeatPositions(totalPlayers) {
   const isMobile = window.innerWidth <= 600;
   let anchors = isMobile ? [
-      {top:'80%',left:'50%'}, {top:'62%',left:'12%'}, {top:'35%',left:'8%'}, {top:'15%',left:'25%'},
-      {top:'10%',left:'50%'}, {top:'15%',left:'75%'}, {top:'35%',left:'92%'}, {top:'62%',left:'88%'}
+      {top:'80%',left:'50%'}, {top:'62%',left:'14%'}, {top:'35%',left:'10%'}, {top:'15%',left:'25%'},
+      {top:'10%',left:'50%'}, {top:'15%',left:'75%'}, {top:'35%',left:'88%'}, {top:'62%',left:'85%'}
     ] : [
       {top:'82%',left:'50%'}, {top:'68%',left:'15%'}, {top:'38%',left:'5%'}, {top:'15%',left:'20%'},
       {top:'10%',left:'50%'}, {top:'15%',left:'80%'}, {top:'38%',left:'95%'}, {top:'68%',left:'85%'}
@@ -482,11 +1235,20 @@ function getDynamicSeatPositions(totalPlayers) {
 function showError(msg) { alert('⚠️ ' + msg); }
 function doCreate() { const name = $('nameInput').value.trim(); if (!name) return showError('请输入你的名字'); saveNameHistory(name); SFX.play('click'); socket.emit('createRoom', { name, settings: { aiCount: +$('aiCount').value, startChips: +$('startChips').value, bigBlind: +$('bigBlind').value } }, (res) => { if (res.ok) { isHost = true; roomCode = res.code; myId = socket.id; showRoomScreen(res.code, res.players); } else showError(res.msg || '创建失败'); }); }
 function doJoin() { const name = $('nameInput').value.trim(); const code = $('roomCodeInput').value.trim(); if (!name) return showError('请输入名字'); if (!code) return showError('请输入房间号'); saveNameHistory(name); SFX.play('click'); socket.emit('joinRoom', { code, name }, (res) => { if (res.ok) { isHost = false; roomCode = code; myId = socket.id; showRoomScreen(code, res.players); } else showError(res.msg || '加入失败'); }); }
-function showRoomScreen(code, players) { $('lobbyScreen').classList.add('hidden'); $('roomScreen').classList.remove('hidden'); $('roomCodeDisplay').textContent = code; updatePlayerList(players); if (isHost) $('startBtn').classList.remove('hidden'); }
+function showRoomScreen(code, players) { $('lobbyScreen').classList.add('hidden'); $('roomScreen').classList.remove('hidden'); $('roomCodeDisplay').textContent = code; updatePlayerList(players); if (isHost) { $('startBtn').classList.remove('hidden'); $('teachingToggleRow').classList.remove('hidden'); } }
+function toggleTeaching() { SFX.play('click'); socket.emit('toggleTeachingMode'); }
 function updatePlayerList(players) { $('playerList').innerHTML = players.map((p, i) => `<div class="player-item"><span>${p.isAI ? '<span class="badge ai-badge">AI</span>' : ''} ${p.name} ${i === 0 ? '<span class="badge host-badge">房主</span>' : ''}</span><span style="color:rgba(255,255,255,0.3);font-size:12px;">${p.isAI ? '电脑' : '在线'}</span></div>`).join(''); }
 function doStart() { SFX.play('click'); socket.emit('startGame'); }
 function doLeave() { SFX.play('click'); socket.emit('leaveRoom'); backToLobby(); }
-function backToLobby() { socket.emit('leaveRoom'); $('lobbyScreen').classList.remove('hidden'); $('roomScreen').classList.add('hidden'); $('gameScreen').classList.add('hidden'); $('gameoverScreen').classList.add('hidden'); isHost = false; roomCode = null; currentState = null; }
+function backToLobby() {
+  BGM.stop(); socket.emit('leaveRoom');
+  $('lobbyScreen').classList.remove('hidden'); $('roomScreen').classList.add('hidden');
+  $('gameScreen').classList.add('hidden'); $('gameoverScreen').classList.add('hidden');
+  $('mentorSelectModal').classList.add('hidden'); $('mentorNotify').classList.add('hidden');
+  isHost = false; roomCode = null; currentState = null;
+  myMentors = []; hasShownRound1Selection = false; hasShownRound3Selection = false; lowChipsMentorAdded = false;
+  teachPanelExpanded = false; $('teachPanel').classList.remove('expanded');
+}
 function showGlobalLeaderboard() { SFX.play('click'); socket.emit('getLeaderboard'); $('globalLeaderboardModal').classList.remove('hidden'); }
 
 socket.on('leaderboardData', (data) => {
@@ -496,22 +1258,28 @@ socket.on('leaderboardData', (data) => {
 
 socket.on('playerJoined', (data) => { updatePlayerList(data.players); SFX.play('click'); });
 socket.on('roomClosed', () => { alert('房间已关闭'); backToLobby(); });
-socket.on('actionSound', (type) => { 
-  SFX.play(type); 
+socket.on('actionSound', (type) => {
+  SFX.play(type);
   if (type === 'allin') {
     const flash = $('flashOverlay'); flash.classList.add('active'); setTimeout(()=> flash.classList.remove('active'), 50);
     document.body.classList.add('shake-active'); $('allinVignette').classList.add('active');
     setTimeout(() => { document.body.classList.remove('shake-active'); $('allinVignette').classList.remove('active'); }, 400);
   }
+  if (type === 'win') BGM.setMood('victory');
+});
+socket.on('teachingModeChanged', (enabled) => {
+  if ($('teachingToggle')) $('teachingToggle').checked = enabled;
 });
 
 socket.on('gameState', (state) => {
   currentState = state; myId = state.myId; isHost = state.isHost;
   $('roomScreen').classList.add('hidden'); $('gameScreen').classList.remove('hidden');
+  BGM.start();
   renderGame(state);
 });
 
 socket.on('gameOver', (data) => {
+  BGM.stop();
   $('gameoverScreen').classList.remove('hidden'); $('gameoverMsg').textContent = data.message;
   $('scoreboard').innerHTML = data.scoreboard.map((p, i) => `<div class="sb-row ${i===0?'top':''} ${p.chips<=0?'dead':''}"><span>${i===0?'🥇 ':i===1?'🥈 ':i===2?'🥉 ':(i+1)+'. '}${p.isAI?'<span class="badge ai-badge" style="font-size:9px">AI</span> ':''}${p.name}</span><span class="sb-chips">${p.chips}</span></div>`).join('');
 });
@@ -665,6 +1433,33 @@ function renderGame(s) {
     const ol = $('showdownOverlay'); ol.classList.remove('hidden');
     ol.innerHTML = s.winners.map(w => `<div class="winner-line"><span class="wname">🏆 ${w.name}</span><span class="whand">${w.handName}</span><span class="wamount">+${w.winAmount}</span></div>`).join('') + `<button class="btn-next" onclick="nextRound()">下一局</button>`;
   } else $('showdownOverlay').classList.add('hidden');
+
+  // BGM 情绪切换（复用上方已查到的 me）
+  if (me && s.startChips && BGM.playing) {
+    const ratio = me.chips / s.startChips;
+    if (ratio < 0.3) BGM.setMood('danger');
+    else if (ratio < 0.6) BGM.setMood('tense');
+    else BGM.setMood('normal');
+  }
+
+  // 教学面板
+  updateTeachPanel(s);
+
+  // 导师选择触发
+  if (s.teachingMode && !s.showdown) {
+    if (s.roundNum === 1 && !hasShownRound1Selection && myMentors.length === 0) {
+      hasShownRound1Selection = true;
+      setTimeout(() => showMentorSelection('start'), 1800);
+    }
+    if (s.roundNum >= 3 && !hasShownRound3Selection && myMentors.length >= 1) {
+      hasShownRound3Selection = true;
+      setTimeout(() => showMentorSelection('round3'), 600);
+    }
+    if (me && s.startChips && (me.chips / s.startChips < 0.3) && !lowChipsMentorAdded && myMentors.length > 0 && myMentors.length < 3) {
+      lowChipsMentorAdded = true;
+      setTimeout(() => showMentorSelection('auto'), 400);
+    }
+  }
 }
 
 setInterval(() => {
@@ -688,7 +1483,11 @@ function setRaiseMultiplier(m) {
   if (target < parseInt(slider.min)) target = parseInt(slider.min);
   slider.value = target; updateRaiseLabel();
 }
-function sendAction(action) { SFX.play('click'); socket.emit('action', { action: action==='raise'?action:'call', amount: action==='raise'?+$('raiseSlider').value:0, action }); if(action!=='raise')socket.emit('action',{action}); }
+function sendAction(action) {
+  SFX.play('click');
+  const amount = action === 'raise' ? +$('raiseSlider').value : 0;
+  socket.emit('action', { action, amount });
+}
 function nextRound() { SFX.play('click'); socket.emit('nextRound'); $('showdownOverlay').classList.add('hidden'); }
 function forceEndGame() { if (confirm('确定立刻结束当前对局并保存战绩吗？')) { SFX.play('click'); socket.emit('forceEndGame'); } }
 
